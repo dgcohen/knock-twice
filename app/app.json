@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Knock Twice",
+    "slug": "knock-twice",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "scheme": "knocktwice",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#ececea",
+    "ios": {
+      "bundleIdentifier": "io.github.dgcohen.knocktwice",
+      "supportsTablet": true,
+      "requireFullScreen": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "UIStatusBarHidden": true,
+        "UIViewControllerBasedStatusBarAppearance": false,
+        "NSMicrophoneUsageDescription": "Knock Twice does not record anything."
+      }
+    },
+    "android": {
+      "package": "io.github.dgcohen.knocktwice",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ececea"
+      },
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "owner": "flierevents",
+    "extra": {
+      "eas": {
+        "projectId": "2f8cce41-ed0a-4bfe-b45f-2284f831ecdd"
+      }
+    }
+  }
+}

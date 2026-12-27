@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Knock Twice</title>
+    <meta name="description" content="Roll a heavy little marble, remember what is under each stone, and team up with your own echo." />
+    <meta name="theme-color" content="#ececea" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="board" aria-label="Game board"></canvas>
+
+    <header id="bar">
+      <p id="score">
+        <b id="s-level"></b>
+        <b id="s-short"></b>
+        <span id="s-pairs"></span>
+        <span id="s-marbles"></span>
+        <span id="s-time"></span>
+      </p>
+      <nav>
+        <button id="b-pause" class="icon" aria-label="Pause" title="Pause (P)">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+        </button>
+        <button id="b-full" class="icon" aria-label="Full screen" title="Full screen (F)">
+          <svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+        </button>
+        <button id="b-settings" class="icon" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
+        </button>
+      </nav>
+    </header>
+
+    <p id="hint" hidden></p>
+    <p id="live" class="unseen" aria-live="polite"></p>
+
+    <main id="title" class="panel">
+      <h1>Knock Twice</h1>
+      <p>Roll into a stone to see what is under it. Knock two alike, one right after the other, and both break.</p>
+      <div class="row">
+        <button id="t-play" class="main">Play</button>
+        <button id="t-levels">Levels</button>
+        <button id="t-help">How to play</button>
+      </div>
+    </main>
+
+    <dialog id="d-levels" class="panel" aria-labelledby="h-levels">
+      <h2 id="h-levels">Levels</h2>
+      <ol id="levels"></ol>
+      <div class="row"><button data-close>Back</button></div>
+    </dialog>
+
+    <dialog id="d-pause" class="panel small" aria-labelledby="h-pause">
+      <h2 id="h-pause">Paused</h2>
+      <p id="p-hint"></p>
+      <div class="stack">
+        <button id="p-resume" class="main">Resume</button>
+        <button id="p-restart">Restart level</button>
+        <button id="p-levels">Levels</button>
+        <button id="p-settings">Settings</button>
+        <button id="p-help">How to play</button>
+        <button id="p-title">Quit to title</button>
+      </div>
+    </dialog>
+
+    <dialog id="d-end" class="panel small" aria-labelledby="e-title">
+      <h2 id="e-title"></h2>
+      <p id="e-text"></p>
+      <div class="stack">
+        <button id="e-next" class="main"></button>
+        <button id="e-again">Play again</button>
+        <button id="e-levels">Levels</button>
+      </div>
+    </dialog>
+
+    <dialog id="d-help" class="panel" aria-labelledby="h-help">
+      <h2 id="h-help">How to play</h2>
+      <dl>
+        <dt>Goal</dt>
+        <dd>Every stone hides a black circle that moves in its own way on its own color, and each kind is there twice. Only one stone stays open at a time. Knock its twin next and both break. Knock any other and the first one shuts.</dd>
+        <dt>Mouse</dt>
+        <dd>Move the mouse to push the marble. It has weight: push the other way to brake.</dd>
+        <dt>Touch</dt>
+        <dd>Swipe anywhere, as on a trackpad.</dd>
+        <dt>Keys</dt>
+        <dd>Arrows or WASD to roll. P or Esc to pause (settings are there too), R to restart, F for full screen.</dd>
+        <dt>Your echo</dt>
+        <dd>In levels with switch plates, a hollow marble repeats your path a few seconds later. It holds plates down, too. Wait on a plate, then go to the gate with the same number of dots.</dd>
+        <dt>Quicksand</dt>
+        <dd>It pulls you under when you slow down, and steering gets heavier the deeper you are. Keep rolling to get back up.</dd>
+        <dt>Water</dt>
+        <dd>The swell pushes you about and the marble slowly fills, whether you move or not. You have about eight seconds. Any dry land empties it.</dd>
+        <dt>Heavy blocks</dt>
+        <dd>One hit moves a block one cell. It can hold a plate down or fill a pit.</dd>
+        <dt>Cracks</dt>
+        <dd>A cracked wall breaks if you hit it fast.</dd>
+        <dt>Bridges and lava</dt>
+        <dd>A bridge burns only while you are on it, and keeps the holes it has. Four quick crossings are safe. Pits and lava cost a marble.</dd>
+      </dl>
+      <div class="row"><button data-close>Back</button></div>
+    </dialog>
+
+    <dialog id="d-settings" class="panel" aria-labelledby="h-settings">
+      <header>
+        <h2 id="h-settings">Settings</h2>
+        <button data-close class="icon" aria-label="Close settings">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <!-- The options scroll, not the panel, so the close button stays in view. -->
+      <div class="scroll">
+        <form id="settings" method="dialog"></form>
+        <button id="reset">Reset to defaults</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Knock Twice",
+  "short_name": "Knock Twice",
+  "description": "Roll a chrome marble, remember what is under each stone, and team up with your own echo.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ececea",
+  "theme_color": "#ececea",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

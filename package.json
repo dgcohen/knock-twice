@@ -1,0 +1,29 @@
+{
+  "name": "knock-twice",
+  "version": "1.0.0",
+  "description": "Roll a heavy little marble, remember what is under each stone, and team up with your own echo.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "build": "vite build",
+    "preview": "vite preview",
+    "app:html": "vite build --mode app --outDir app/assets/web",
+    "app:credentials": "cd app && eas credentials --platform ios",
+    "app:build": "cd app && eas build --platform ios --profile production --auto-submit",
+    "check": "npm test && npm run build && node scripts/check.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
