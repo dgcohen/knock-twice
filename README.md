@@ -82,6 +82,8 @@ The panel opens from the button at the top right. Every change shows at once and
 
 On touch screens the marble starts at 115%. **Vibration** and the tilt settings appear only in the app, **Mouse** only on the web. Starting values are in `DEFAULTS` and `TOUCH` in `src/config.js`.
 
+The board fills the screen. Its outer wall runs on to the edges, under the score and buttons.
+
 **Tilt sensitivity** at 100% gives full push at 20 degrees. **Level position** is either how you hold the device when play begins (pause and resume to set it again) or flat, for a table.
 
 ## Rules worth knowing
@@ -151,7 +153,7 @@ Levels are drawings in [`src/levels.js`](src/levels.js):
 
 1. Copy a level and change the drawing. The legend is at the top of the file.
 2. Keep every row the same length, with wall all around.
-3. Leave one inner row and one inner column made only of `#`, `.`, `~` and `=` (also `:` and slopes, if the level has no blocks). The game repeats those to fit the window.
+3. Leave one inner row and one inner column made only of `#`, `.`, `~` and `=` (also `:` , slopes, wind and coals, if the level has no blocks). The game repeats those to fit the window.
 4. If a room is entered through a gate, put a plate inside it, or you may not get out.
 5. Run `npm test`. The autopilot tries your level in five window shapes with many shuffles.
 

@@ -9,7 +9,8 @@
 //   - settings and best times are saved by the app, because a page loaded from a
 //     file has nowhere reliable of its own to put them
 //   - hits can be felt, through the phone's haptic motor
-//   - tilting can steer, and the screen stays on meanwhile
+//   - tilting can steer, and meanwhile the screen stays on and the picture
+//     doesn't turn
 //   - the game pauses when the app goes to the background
 //   - Android's back button goes one step back in the game
 
@@ -22,6 +23,8 @@ import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { DeviceMotion } from 'expo-sensors';
 import { WebView } from 'react-native-webview';
+
+import { lockRotation } from './modules/rotation-lock';
 
 const PAGE = require('./assets/web/index.html');
 const SAVED = 'knock-twice.webstorage';
@@ -104,7 +107,8 @@ export default function App() {
   }
 
   // The game asks for this when play begins and ends, if tilting is switched on.
-  const setTilt = (on) => {
+  const setTilt = (on, lock) => {
+    lockRotation(on && lock);
     motion.current?.remove();
     motion.current = null;
     if (!on) return deactivateKeepAwake().catch(() => {});
@@ -129,7 +133,7 @@ export default function App() {
       saved.current = message.data;
       AsyncStorage.setItem(SAVED, JSON.stringify(message.data)).catch(() => {});
     } else if (message.type === 'haptic') TAPS[message.kind]?.().catch(() => {});
-    else if (message.type === 'tilt') setTilt(message.on);
+    else if (message.type === 'tilt') setTilt(message.on, message.lock);
     else if (message.type === 'exit') BackHandler.exitApp();
   };
 

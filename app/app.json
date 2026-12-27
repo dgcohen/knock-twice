@@ -11,12 +11,13 @@
     "ios": {
       "bundleIdentifier": "io.github.dgcohen.knocktwice",
       "supportsTablet": true,
-      "requireFullScreen": false,
+      "requireFullScreen": true,
       "config": {
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
         "UIStatusBarHidden": true,
+        "UIRequiresFullScreenIgnoredStartingWithVersion": "26",
         "UIViewControllerBasedStatusBarAppearance": false,
         "NSMicrophoneUsageDescription": "Knock Twice does not record anything."
       }

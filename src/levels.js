@@ -436,11 +436,13 @@ export const LEVELS = [
 ########################
 #a....b#........#c....d#
 #......_........_......#
+#......#........#......#
 #......_........_......#
 #b....a#........#d....c#
 ########...@....########
 #e....f#........#g....h#
 #......_........_......#
+#......#........#......#
 #......_........_......#
 #f....e#........#h....g#
 ########################`,
@@ -530,7 +532,7 @@ function stretch(rows, want, hasBlocks) {
   const inner = rows.map((_, i) => i).slice(1, -1);
   const plain = inner.filter((i) => /^[#.]+$/.test(rows[i]));
   const soft = inner.filter((i) => /^[#.~=]+$/.test(rows[i]));
-  const rough = hasBlocks ? [] : inner.filter((i) => /^[#.~=:<>^v]+$/.test(rows[i]));
+  const rough = hasBlocks ? [] : inner.filter((i) => /^[#.~=:<>^vw&]+$/.test(rows[i]));
   const pick = [plain, soft, rough].find((list) => list.length) ?? [];
   if (!pick.length) return rows;
   const copies = rows.map(() => 1);
@@ -545,10 +547,10 @@ export function fitLevel(level, width, height) {
   if (height > width) rows = transpose(rows);
   const cols = rows[0].length;
   const cell = Math.min(width / cols, height / rows.length);
-  // At most half as much again: on a very long window, empty margins are
+  // At most 1.8 times as many: on a very long window, thick outer walls are
   // better than endless corridors.
-  const wantRows = Math.min(Math.floor(height / cell + 1e-6), Math.floor(rows.length * 1.5));
-  const wantCols = Math.min(Math.floor(width / cell + 1e-6), Math.floor(cols * 1.5));
+  const wantRows = Math.min(Math.floor(height / cell + 1e-6), Math.floor(rows.length * 1.8));
+  const wantCols = Math.min(Math.floor(width / cell + 1e-6), Math.floor(cols * 1.8));
   const hasBlocks = level.map.includes('$');
   rows = stretch(rows, wantRows, hasBlocks);
   return transpose(stretch(transpose(rows), wantCols, hasBlocks));

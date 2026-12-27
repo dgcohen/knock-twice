@@ -93,6 +93,7 @@ export const DEFAULTS = {
   haptics: true, // taps you feel; only in the phone app
   tilt: false, //   steer by tilting; only in the phone app
   tiltPower: 1, //  2 means half the angle is enough
+  tiltLock: true, // the picture doesn't turn meanwhile
   tiltRest: 'held', // what counts as level: held (as you hold it) or flat
   palette: 'earth',
   texture: 'dots',

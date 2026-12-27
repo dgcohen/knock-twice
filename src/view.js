@@ -332,8 +332,13 @@ export class View {
     const { owner } = this.sections;
     const patterned = this.settings.tiles > 0;
     this.bricks.forEach((cells, k) => {
-      const [x0, y0] = this.cellBox(cells[0]);
-      const [, , x1, y1] = this.cellBox(cells.at(-1));
+      let [x0, y0] = this.cellBox(cells[0]);
+      let [, , x1, y1] = this.cellBox(cells.at(-1));
+      // The outermost bricks reach on to the edges of the screen.
+      if (cells[0] % g.cols === 0) x0 = 0;
+      if (cells[0] < g.cols) y0 = 0;
+      if (cells.at(-1) % g.cols === g.cols - 1) x1 = this.width;
+      if (cells.at(-1) >= g.floor.length - g.cols) y1 = this.height;
       q.box(KIND.box, x0, y0, x1, y1, this.brickColors[k], { extra: patterned ? (this.looks[owner[cells[0]]]?.wall ?? -1) + 1 : 0 });
     });
     for (const s of g.solid.values()) {

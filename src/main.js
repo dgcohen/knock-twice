@@ -28,8 +28,10 @@ let touched = false; // has the player moved in this level yet?
 
 // ------------------------------------------------------------------- window
 
+// The board fills the screen, and the score and buttons float on top of it. The
+// outermost cells are always wall, so they may lie under the bar, the notch and
+// the home bar. Only what is inside of them has to stay clear.
 const BAR = 48;
-const MARGIN = 6;
 // How far the phone's notch and home bar reach into the page, asked of CSS.
 const inset = (side) => {
   const probe = document.body.appendChild(document.createElement('div'));
@@ -38,29 +40,45 @@ const inset = (side) => {
   probe.remove();
   return size;
 };
-let area = { width: 1, height: 1 };
+let screenSize; // { width, height, top, bottom, left, right }: the page and its insets
+let area; //       the part of it that the current board uses
+
+function measure() {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  // A tablet in the app has nothing in the way at the top, only a reserved strip.
+  const tablet = app && Math.min(width, height) > 600;
+  const top = tablet ? 0 : inset('top');
+  document.documentElement.style.setProperty('--bar-top', `${top}px`);
+  screenSize = { width, height, top: top + BAR, bottom: inset('bottom'), left: inset('left'), right: inset('right') };
+}
+function roomFor(rows) {
+  const { width, height, ...sides } = screenSize;
+  const cell = Math.min(width / rows[0].length, height / rows.length);
+  const { top, bottom, left, right } = Object.fromEntries(
+    Object.entries(sides).map(([side, size]) => [side, Math.max(0, size - cell)]));
+  return { left, top, width: width - left - right, height: height - top - bottom };
+}
+function cut(n) {
+  const { width, height } = roomFor(fitLevel(LEVELS[n], screenSize.width, screenSize.height));
+  return fitLevel(LEVELS[n], width, height);
+}
 
 function resize() {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  const top = BAR + inset('top');
-  const left = Math.max(MARGIN, inset('left'));
-  const right = Math.max(MARGIN, inset('right'));
-  area = { left, top, width: width - left - right, height: height - top - MARGIN - inset('bottom') };
-  view.resize(width, height, area);
+  measure();
+  area = roomFor(game?.rows ?? cut(level));
+  view.resize(screenSize.width, screenSize.height, area);
   // Re-cut the level to the new shape, unless that would undo someone's work.
   // A level in progress simply scales, and is re-cut at the next restart.
-  if (game && (mode === 'title' || !touched)) {
-    const rows = fitLevel(LEVELS[level], area.width, area.height);
-    if (rows.join() !== game.rows.join()) deal(level);
-  }
+  if (game && (mode === 'title' || !touched) && cut(level).join() !== game.rows.join()) deal(level);
 }
 
 // -------------------------------------------------------------------- levels
 
 function deal(n) {
   level = n;
-  game = new Game(fitLevel(LEVELS[n], area.width, area.height), {
+  const rows = cut(n);
+  view.area = area = roomFor(rows);
+  game = new Game(rows, {
     settings,
     seed: Math.floor(Math.random() * 2 ** 32),
   });
@@ -282,7 +300,7 @@ function askForTilt() {
   if (!app || on === tilting) return;
   tilting = on;
   down = rest = null;
-  tellApp({ type: 'tilt', on });
+  tellApp({ type: 'tilt', on, lock: settings.tiltLock });
 }
 function tiltSteer() {
   const turn = screen.orientation?.angle ?? window.orientation ?? 0;
@@ -401,7 +419,7 @@ function put(id, text) {
 }
 function score() {
   const demo = mode === 'title';
-  $('b-pause').hidden = demo;
+  $('b-pause').hidden = $('score').hidden = demo;
   put('s-level', demo ? '' : `${level + 1}. ${LEVELS[level].name}`);
   put('s-short', demo ? '' : `Level ${level + 1}`);
   put('s-pairs', demo ? '' : `${game.found}/${game.pairs} pairs`);

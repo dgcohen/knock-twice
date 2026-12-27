@@ -25,7 +25,7 @@ describe.each(LEVELS)('$name', (level) => {
     for (const [w, h] of Object.values(SHAPES)) {
       const fit = fitLevel(level, w, h);
       expect(h > w).toBe(fit.length > fit[0].length);
-      const special = (s) => s.replace(/[#.~=:<>^v]/g, '').replace(/9/g, '6').split('').sort().join('');
+      const special = (s) => s.replace(/[#.~=:<>^vw&]/g, '').replace(/9/g, '6').split('').sort().join('');
       expect(special(fit.join(''))).toBe(special(all));
     }
     expect(transpose(transpose(rows))).toEqual(rows);

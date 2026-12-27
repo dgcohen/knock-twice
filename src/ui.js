@@ -66,7 +66,7 @@ const percent = (v) => `${Math.round(v * 100)}%`;
 const LIGHTS = { cycle: 'Day goes by', clock: 'Your clock', fixed: 'Fixed hour', off: 'Off' };
 const RESTS = { held: 'As I hold it', flat: 'Flat' };
 // A phone app has no mouse, and a web page can't vibrate or feel a tilt.
-const ONLY_APP = ['haptics', 'tilt', 'tiltPower', 'tiltRest'];
+const ONLY_APP = ['haptics', 'tilt', 'tiltPower', 'tiltRest', 'tiltLock'];
 const ONLY_WEB = ['mouse'];
 const FORM = [
   ['Feel', [
@@ -77,6 +77,7 @@ const FORM = [
     ['tilt', 'Tilt to steer'],
     ['tiltPower', 'Tilt sensitivity', percent],
     ['tiltRest', 'Level position', RESTS],
+    ['tiltLock', 'Lock rotation while tilting'],
     ['haptics', 'Vibration'],
     ['mouse', 'Mouse', { push: 'Push', follow: 'Follow' }],
   ]],
