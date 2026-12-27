@@ -9,6 +9,7 @@
 //   - settings and best times are saved by the app, because a page loaded from a
 //     file has nowhere reliable of its own to put them
 //   - hits can be felt, through the phone's haptic motor
+//   - tilting can steer, and the screen stays on meanwhile
 //   - the game pauses when the app goes to the background
 //   - Android's back button goes one step back in the game
 
@@ -18,6 +19,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Asset } from 'expo-asset';
 import { setAudioModeAsync } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { DeviceMotion } from 'expo-sensors';
 import { WebView } from 'react-native-webview';
 
 const PAGE = require('./assets/web/index.html');
@@ -62,6 +65,7 @@ export default function App() {
   const [round, setRound] = useState(0); // goes up when the page has to start over
   const saved = useRef({});
   const web = useRef(null);
+  const motion = useRef(null);
 
   useEffect(() => {
     (async () => {
@@ -99,6 +103,21 @@ export default function App() {
     );
   }
 
+  // The game asks for this when play begins and ends, if tilting is switched on.
+  const setTilt = (on) => {
+    motion.current?.remove();
+    motion.current = null;
+    if (!on) return deactivateKeepAwake().catch(() => {});
+    activateKeepAwakeAsync().catch(() => {}); // nobody touches the screen, so it would go dark
+    DeviceMotion.setUpdateInterval(16);
+    motion.current = DeviceMotion.addListener(({ acceleration: moved, accelerationIncludingGravity: all }) => {
+      if (!moved || !all) return; // Android's sensors start one by one
+      // Taking the hand's own movement away leaves pure gravity, so a shake is no tilt.
+      const down = [all.x - moved.x, all.y - moved.y, all.z - moved.z];
+      web.current?.injectJavaScript(`window.knockTwice?.gravity(${down}); true;`);
+    });
+  };
+
   const hear = ({ nativeEvent }) => {
     let message;
     try {
@@ -110,6 +129,7 @@ export default function App() {
       saved.current = message.data;
       AsyncStorage.setItem(SAVED, JSON.stringify(message.data)).catch(() => {});
     } else if (message.type === 'haptic') TAPS[message.kind]?.().catch(() => {});
+    else if (message.type === 'tilt') setTilt(message.on);
     else if (message.type === 'exit') BackHandler.exitApp();
   };
 

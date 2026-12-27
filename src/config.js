@@ -20,6 +20,9 @@ export const BALL = {
   touchPush: 3.4, //  fingers travel less far than mice, so they push harder
 };
 
+// Tilting, in degrees: up to `still` nothing happens, at `full` the push is full.
+export const TILT = { still: 1, full: 20 };
+
 // drag: how quickly speed bleeds away (per second, see decay() in math.js).
 // grip: how much of your push reaches the marble.
 export const FLOOR = {
@@ -75,6 +78,9 @@ export const DEFAULTS = {
   echoDelay: 4,
   mouse: 'push',
   haptics: true, // taps you feel; only in the phone app
+  tilt: false, //   steer by tilting; only in the phone app
+  tiltPower: 1, //  2 means half the angle is enough
+  tiltRest: 'held', // what counts as level: held (as you hold it) or flat
   palette: 'earth',
   texture: 'dots',
   tiles: 0.6, // strength of the tiled floors and walls
@@ -108,6 +114,7 @@ export const RANGES = {
   speed: [0.5, 1.5, 0.05],
   push: [0.4, 2, 0.05],
   echoDelay: [3, 7, 0.5],
+  tiltPower: [0.4, 2.5, 0.1],
   tiles: [0, 1, 0.05],
   textureStrength: [0, 0.6, 0.05],
   textureSize: [1, 4, 1],

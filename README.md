@@ -67,6 +67,7 @@ The app needs no connection, feels hits through the phone's vibration motor, and
 | --- | --- |
 | Mouse | Move to push the marble. Push the other way to brake. The pointer is hidden while you play; Esc frees it. |
 | Touch | Swipe anywhere, as on a trackpad |
+| Tilt (app) | Switch on **Settings > Tilt to steer**, then lean the device. Swiping still works |
 | Keys | Arrows or WASD to roll |
 | P or Esc | Pause, with settings |
 | R | Restart the level |
@@ -79,7 +80,9 @@ If the browser won't hide the pointer, the marble follows it instead. You can al
 
 The panel opens from the button at the top right. Every change shows at once and is remembered, and **Reset** puts everything back. Close it with the cross, Esc or a tap beside it.
 
-On touch screens the marble starts at 115%. **Vibration** appears only in the app, **Mouse** only on the web. Starting values are in `DEFAULTS` and `TOUCH` in `src/config.js`.
+On touch screens the marble starts at 115%. **Vibration** and the tilt settings appear only in the app, **Mouse** only on the web. Starting values are in `DEFAULTS` and `TOUCH` in `src/config.js`.
+
+**Tilt sensitivity** at 100% gives full push at 20 degrees. **Level position** is either how you hold the device when play begins (pause and resume to set it again) or flat, for a table.
 
 ## Rules worth knowing
 
@@ -178,6 +181,7 @@ To watch the autopilot play, start a level and type `knockTwice.autoplay()` in t
 | `src/tuning.js` | C Dorian, and playing slightly off it |
 | `src/sound.js` | Decides which sound each event makes, and mixes them |
 | `src/ui.js` | Settings form, level list, saved data |
+| `src/tilt.js` | Turns the lean of the device into a push |
 | `src/phone.js` | Talks to the phone app: vibration, and noticing a slow phone |
 | `src/main.js` | The clock, the controls and the panels |
 | `test/` | Math, rules, and every level played to the end |

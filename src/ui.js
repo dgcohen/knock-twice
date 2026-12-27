@@ -45,6 +45,7 @@ export function loadSettings() {
   if (!TEXTURES[s.texture]) s.texture = DEFAULTS.texture;
   if (!MATERIALS[s.material]) s.material = DEFAULTS.material;
   if (!LIGHTS[s.sun]) s.sun = DEFAULTS.sun;
+  if (!RESTS[s.tiltRest]) s.tiltRest = DEFAULTS.tiltRest;
   if (!['metal', 'black'].includes(s.marble)) s.marble = DEFAULTS.marble;
   for (const k of Object.keys(s.mech)) if (typeof saved.mech?.[k] === 'boolean') s.mech[k] = saved.mech[k];
   return s;
@@ -63,12 +64,19 @@ export const clockText = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 6
 
 const percent = (v) => `${Math.round(v * 100)}%`;
 const LIGHTS = { cycle: 'Day goes by', clock: 'Your clock', fixed: 'Fixed hour', off: 'Off' };
+const RESTS = { held: 'As I hold it', flat: 'Flat' };
+// A phone app has no mouse, and a web page can't vibrate or feel a tilt.
+const ONLY_APP = ['haptics', 'tilt', 'tiltPower', 'tiltRest'];
+const ONLY_WEB = ['mouse'];
 const FORM = [
   ['Feel', [
     ['ballSize', 'Marble size', percent],
     ['speed', 'Game speed', percent],
     ['push', 'Push strength', percent],
     ['echoDelay', 'Echo delay', (v) => `${v} s`],
+    ['tilt', 'Tilt to steer'],
+    ['tiltPower', 'Tilt sensitivity', percent],
+    ['tiltRest', 'Level position', RESTS],
     ['haptics', 'Vibration'],
     ['mouse', 'Mouse', { push: 'Push', follow: 'Follow' }],
   ]],
@@ -116,8 +124,7 @@ export function buildSettings(settings, changed) {
     const set = form.appendChild(document.createElement('fieldset'));
     set.appendChild(document.createElement('legend')).textContent = title;
     for (const [key, label, how] of rows) {
-      // A phone app has no mouse, and a web page can't vibrate.
-      if (key === (app ? 'mouse' : 'haptics')) continue;
+      if ((app ? ONLY_WEB : ONLY_APP).includes(key)) continue;
       const row = set.appendChild(document.createElement('label'));
       row.className = how ? (typeof how === 'object' ? 'setting choice' : 'setting slider') : 'setting switch';
       row.appendChild(document.createElement('span')).textContent = label;

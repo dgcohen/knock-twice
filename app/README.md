@@ -98,6 +98,7 @@ Apple's guideline 4.2 turns down apps that are only a repackaged website. This o
 ## What the app adds to the web game
 
 - Sound plays with the silent switch on.
+- Tilting can steer: **Settings > Tilt to steer**. The screen stays on while you play that way. If the picture keeps turning as you tilt, lock rotation in the Control Center.
 - Hits can be felt. **Settings > Vibration** turns it off.
 - Settings and best times are saved by the app.
 - It pauses when you leave it. Android's back button closes a panel, pauses, then leaves.

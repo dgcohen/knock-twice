@@ -8,6 +8,7 @@ import { limit } from './math.js';
 import { app, buzz, tellApp, tooSlow } from './phone.js';
 import { MOTIONS } from './motions.js';
 import { Sound } from './sound.js';
+import { lean, tiltPush } from './tilt.js';
 import { $, buildSettings, clockText, listLevels, loadBest, loadSettings, saveBest } from './ui.js';
 import { View } from './view.js';
 
@@ -264,6 +265,26 @@ for (const type of ['pointerup', 'click']) addEventListener(type, () => sound.un
 addEventListener('blur', pause);
 document.addEventListener('visibilitychange', () => document.hidden && pause());
 
+// TILTING. The app sends which way is down, but only while it is needed. Level is
+// however the device is held when play begins, so pausing and resuming sets it
+// anew. So does turning the picture, because every edge then has a new meaning.
+let tilting; // what the app was last told
+let down = null;
+let rest = null;
+function askForTilt() {
+  const on = settings.tilt && mode === 'play';
+  if (!app || on === tilting) return;
+  tilting = on;
+  down = rest = null;
+  tellApp({ type: 'tilt', on });
+}
+function tiltSteer() {
+  const turn = screen.orientation?.angle ?? window.orientation ?? 0;
+  const now = lean(down, turn);
+  if (rest?.turn !== turn) rest = settings.tiltRest === 'flat' ? { side: 0, front: 0, turn } : { ...now, turn };
+  return tiltPush(now, rest, settings.tiltPower);
+}
+
 function steer() {
   let ax = 0;
   let ay = 0;
@@ -280,6 +301,9 @@ function steer() {
     const [wx, wy] = limit((x - b.x) * 3.2, (y - b.y) * 3.2, 460);
     ax = (wx - b.vx) / 110;
     ay = (wy - b.vy) / 110;
+  } else if (!held.size && down) {
+    [ax, ay] = tiltSteer();
+    if (ax || ay) touched = true;
   }
   const k = Math.min(1, settings.push);
   [game.input.ax, game.input.ay] = limit(ax, ay, 1).map((v) => v * k);
@@ -319,6 +343,7 @@ function frame(now) {
   // After a hiccup, skip time rather than race to catch up.
   const dt = Math.min((now - before) / 1000, 0.1);
   before = now;
+  askForTilt();
   const running = mode === 'play' || mode === 'title';
   if (running) {
     owed += Math.max(0, dt) * settings.speed;
@@ -379,6 +404,7 @@ function score() {
   put('s-time', demo ? '' : clockText(game.time));
 }
 
+for (const el of document.querySelectorAll('[data-app]')) el.hidden = !app;
 buildSettings(settings, (group) => group === 'Sound' && sound.sample());
 resize();
 deal(level);
@@ -397,6 +423,7 @@ function back() {
 // Lets the app, the browser test and curious readers in the console look inside.
 window.knockTwice = {
   back,
+  gravity: (...xyz) => { if (tilting) down = xyz; }, // from the app, while tilting steers
   autoplay: () => { pilot = new Autopilot(game); }, // watch it solve this level
   get game() { return game; }, get mode() { return mode; }, 
   start, view, sound, settings,
