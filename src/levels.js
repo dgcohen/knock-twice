@@ -447,6 +447,22 @@ export const LEVELS = [
 #O...=======..=====...O#
 ########################`,
   },
+  {
+    name: 'Event Horizon',
+    hint: 'The last landscape. Glass, water, wind and the drain.',
+    map: `
+##########################
+#a....::======::wwwwww::e#
+#.....::======::wwwwww::.#
+#..b..::==c===::ww::ww::h#
+#.....::......::ww::ww::.#
+#.@...__..9...__wwwwww__.#
+#.....::......::w!ww!w::.#
+#..a..::===d==::wwwwww::h#
+#.....::======::wwwwww::.#
+#b....::cg..gd::f....f::e#
+##########################`,
+  },
 ];
 
 export const parse = (map) => map.trim().split('\n').map((r) => r.trim());

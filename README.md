@@ -2,7 +2,7 @@
 
 Roll a heavy little marble into stones to see what is under them. Knock two alike, one right after the other, and both break. Pits, water, quicksand, lava, slopes lodestones, thin glass, whirls, gusts and bumpers are in the way, and so are gates that only open with help from your own echo.
 
-It is a new game in the spirit of *Oxyd* (Dongleware, 1990), whose free demo held ten landscapes. This one starts with ten as well, followed by sixteen harder ones. The name, art, sounds, code and levels are original.
+It is a new game in the spirit of *Oxyd* (Dongleware, 1990), whose free demo held ten landscapes. This one starts with ten as well, followed by seventeen harder ones. The name, art, sounds, code and levels are original.
 
 ## Quick start
 
