@@ -2,15 +2,16 @@
 // mistake can look wrong but can not make a level unfair.
 
 import { Scene, WebGLRenderer } from 'three';
-import { CELL, DEATH_TIME, DISSOLVE } from './config.js';
+import { CELL, DEATH_TIME, DISSOLVE, WHIRL } from './config.js';
 import {
-  GROUP_COLORS, INK, LODE, PAGE, PALETTES, PIT, PIT_EDGE, PLANK, SHADOW, SHELL, SLOPE,
+  BREEZE, EMBER, GLASS, GROUP_COLORS, INK, LODE, PAGE, PALETTES, PIT, PIT_EDGE, PLANK, RUBBER, SHADOW, SHELL, SLOPE,
   SYMBOL_COLORS, WOOD, colorBricks, oklch,
 } from './colors.js';
 import { easeOut, lerp, ramp, rng, smooth } from './math.js';
 import { textureId } from './patterns.js';
 import { dressSections, findSections } from './sections.js';
 import { GROUND } from './ground.js';
+import { HAZARD } from './hazards.js';
 import { MAX_BLOCKS } from './light.js';
 import { phaseOf } from './motions.js';
 import { KIND, Shapes } from './shapes.js';
@@ -51,6 +52,7 @@ export class View {
 
   setGame(game, level = 0) {
     this.game = game;
+    this.bumped = new Map(); // bumper -> when it was last hit
     this.sections = findSections(game);
     this.looks = dressSections(this.sections.sorts, level);
     this.dissolving = [];
@@ -130,6 +132,8 @@ export class View {
     if (event.type === 'match')
       for (const i of event.cells) fade(i, symbolColors[event.symbol], event.symbol);
     if (event.type === 'break' && event.what === 'crack') fade(event.i, this.crackColor);
+    if (event.type === 'break' && event.what === 'glass') fade(event.i, GLASS);
+    if (event.type === 'bounce' && event.what === 'bumper') this.bumped.set(event.i, this.clock);
   }
 
   // mix: how far we are between the last two physics steps, 0..1.
@@ -230,6 +234,7 @@ export class View {
     const g = this.game;
     const c = this.cell;
     const line = Math.max(1, Math.round(this.px));
+    const { way, calm } = g.wind;
     const drift = this.reduced.matches ? 0 : (this.clock * 0.6) % 1;
     for (let i = 0; i < g.floor.length; i++) {
       const kind = g.floorKind(i);
@@ -260,6 +265,14 @@ export class View {
         q.box(KIND.ground, x0, y0, x1, y1, PIT, { extra: GROUND.lava });
         q.box(KIND.bridge, x0, y0, x1, y1, PLANK, { extra: f.worn * 0.9, phase: burning ? 1 : 0 });
         if (f.worn > 0.25 && f.worn < 0.8) q.add(KIND.crack, mx, my, c, c, INK, { alpha: 0.8 - f.worn });
+      } else if (kind === 'coals' || kind === 'glass') {
+        q.box(KIND.hazard, x0, y0, x1, y1, INK, { extra: HAZARD[kind] });
+      } else if (kind === 'gust') {
+        q.box(KIND.flat, x0, y0, x1, y1, BREEZE);
+        // Streaks while it blows. In the calm, arrows for where it blows next.
+        const turn = (way * Math.PI) / 2;
+        if (calm) q.add(KIND.chevron, mx, my, c, c, INK, { alpha: 0.28, turn });
+        else q.add(KIND.hazard, mx, my, c, c, INK, { alpha: 0.3, turn, extra: HAZARD.wind });
       } else if (g.floor[i].filled) {
         q.box(KIND.box, x0, y0, x1, y1, PLANK);
       }
@@ -279,6 +292,12 @@ export class View {
       q.box(KIND.box, x0 + inset, y0 + inset, x1 - inset, y1 - inset, groupColors[f.group]);
       this.pips(q, (x0 + x1) / 2, (y0 + y1) / 2, f.group, SHELL);
     }
+    if (g.on('whirls'))
+      for (const w of g.whirls) {
+        const [x, y] = g.center(w.i);
+        const d = 2 * WHIRL.range * this.scale;
+        q.add(KIND.hazard, this.X(x), this.Y(y), d, d, INK, { extra: HAZARD.whirl, phase: w.spin });
+      }
     // Rings around lodestones, where the force is strong enough to notice.
     if (g.on('magnets'))
       for (const m of g.magnets)
@@ -324,6 +343,14 @@ export class View {
       if (s.type === 'crack' && g.on('cracks')) {
         q.box(KIND.box, x0, y0, x1, y1, this.crackColor);
         q.add(KIND.crack, mx, my, c, c, INK, { alpha: 0.85 });
+      } else if (s.type === 'bumper') {
+        // Rubber rings that swell for a moment when hit.
+        const swell = Math.exp(-7 * (this.clock - (this.bumped.get(s.i) ?? -9)));
+        const size = c * (0.72 + 0.24 * swell);
+        q.box(KIND.box, x0, y0, x1, y1, PIT);
+        q.add(KIND.disc, mx, my, size, size, RUBBER);
+        q.add(KIND.ring, mx, my, size * 0.72, size * 0.72, SHELL, { extra: c * 0.07 });
+        q.add(KIND.disc, mx, my, c * 0.2, c * 0.2, SHELL);
       } else if (s.type === 'magnet') {
         this.drawMagnet(q, s, x0, y0, x1, y1);
       } else if (s.type === 'gate') {
@@ -457,5 +484,6 @@ export class View {
     const { sink, wet } = g.ball;
     const under = sink > 0.02 ? 1 + Math.min(sink, 0.99) : wet > 0.02 ? 2 + Math.min(wet, 0.99) : 0;
     if (size > 0) this.marble(q, x, y, r * size, 0, under);
+    if (size > 0 && g.ball.heat > 0.02) this.disc(q, x, y, r * size, EMBER, g.ball.heat * 0.85); // red-hot
   }
 }

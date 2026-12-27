@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTES, colorBricks, difference, oklchToLinear } from '../src/colors.js';
-import { BRIDGE_TIME, CELL, DEFAULTS, STEP, WATER } from '../src/config.js';
+import { BRIDGE_TIME, CELL, COALS, DEFAULTS, GUST, STEP, WATER } from '../src/config.js';
 import { Game } from '../src/game.js';
 import { rng } from '../src/math.js';
 
@@ -172,6 +172,70 @@ describe('blocks, cracks and floors', () => {
     const seen = run(g, 12, 1);
     expect(seen.filter((e) => e === 'die')).toHaveLength(3);
     expect(g.phase).toBe('over');
+  });
+});
+
+describe('glass, coals, whirls, gusts and bumpers', () => {
+  it('breaks a pane when the marble leaves it, and mends it after a loss', () => {
+    const g = make(['#######', '#@._..#', '#######']);
+    const pane = g.index(3, 1);
+    put(g, 3, 1);
+    expect(run(g, 5)).not.toContain('break'); // standing on it is safe
+    put(g, 4, 1);
+    expect(run(g, 0.1)).toContain('break');
+    expect(g.floorKind(pane)).toBe('pit');
+    put(g, 3, 1);
+    expect(run(g, 1)).toEqual(expect.arrayContaining(['die', 'spawn']));
+    expect(g.floorKind(pane)).toBe('glass');
+  });
+  it('leaves no hole behind when glass is switched off later', () => {
+    const g = make(['#######', '#@._..#', '#######']);
+    put(g, 3, 1);
+    run(g, 0.1);
+    put(g, 4, 1);
+    run(g, 0.1);
+    g.settings.mech.glass = false;
+    expect(g.floorKind(g.index(3, 1))).toBe('floor');
+  });
+  it('melts a marble on coals, and cools it elsewhere', () => {
+    const g = make(['######', '#@&..#', '######']);
+    put(g, 2, 1);
+    expect(run(g, COALS.meltTime * 0.8)).not.toContain('die');
+    put(g, 4, 1);
+    run(g, COALS.coolTime);
+    expect(g.ball.heat).toBe(0);
+    put(g, 2, 1);
+    expect(run(g, COALS.meltTime + 0.1)).toContain('die');
+  });
+  it('drags a marble round and into a whirl, but lets you steer out', () => {
+    const rows = ['#########', '#@......#', '#.......#', '#...9...#', '#.......#', '#.......#', '#########'];
+    const g = make(rows);
+    put(g, 5, 3);
+    run(g, 0.1);
+    expect(g.ball.vx).toBeLessThan(0);
+    expect(g.ball.vy).toBeGreaterThan(0); // 9 turns clockwise: down on the right side
+    expect(run(g, 4)).toContain('die');
+    const h = make(rows);
+    put(h, 5, 3);
+    expect(run(h, 2, 1, -0.5)).not.toContain('die');
+  });
+  it('blows one way, falls calm, then turns', () => {
+    const g = make(['#####', '#www#', '#w@w#', '#www#', '#####']);
+    const [x, y] = g.center(g.index(1, 1));
+    const at = (t) => ((g.time = t), g.forces(x, y));
+    expect(at(0.1)).toEqual([GUST.accel, 0]);
+    expect(at(GUST.turn - 0.1)).toEqual([0, 0]);
+    expect(g.wind.way).toBe(1); // already names the next one
+    expect(at(GUST.turn + 0.1)).toEqual([0, GUST.accel]);
+  });
+  it('sends a marble off a bumper faster than it came', () => {
+    for (const [on, faster] of [[true, true], [false, false]]) {
+      const g = make(['#######', '#@...!#', '#######'], { mech: { bumpers: on } });
+      put(g, 4, 1, 200);
+      run(g, 0.1);
+      expect(g.ball.vx).toBeLessThan(0);
+      expect(-g.ball.vx > 200).toBe(faster);
+    }
   });
 });
 

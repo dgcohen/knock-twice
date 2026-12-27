@@ -18,14 +18,14 @@ describe.each(LEVELS)('$name', (level) => {
     expect((all.match(/O/g) ?? []).length % 2).toBe(0);
     for (const c of new Set(all.match(/[a-h]/g))) expect(all.split(c)).toHaveLength(3);
     for (const c of new Set(all.match(/[ABC]/g))) expect(all).toContain(String(c.charCodeAt(0) - 64));
-    expect(all).toMatch(/^[#.:,~=<>^v@Oa-h1-3A-C$%+\-*]+$/);
+    expect(all).toMatch(/^[#.:,~=<>^v@Oa-h1-3A-C$%+\-*_&w69!]+$/);
   });
 
   it('fits any window without changing the puzzle', () => {
     for (const [w, h] of Object.values(SHAPES)) {
       const fit = fitLevel(level, w, h);
       expect(h > w).toBe(fit.length > fit[0].length);
-      const special = (s) => s.replace(/[#.~=:<>^v]/g, '').split('').sort().join('');
+      const special = (s) => s.replace(/[#.~=:<>^v]/g, '').replace(/9/g, '6').split('').sort().join('');
       expect(special(fit.join(''))).toBe(special(all));
     }
     expect(transpose(transpose(rows))).toEqual(rows);

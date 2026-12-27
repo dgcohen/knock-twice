@@ -11,7 +11,8 @@ export function hapticFor(e) {
     case 'bounce': return e.speed > 380 ? 'heavy' : e.speed > 220 ? 'medium' : e.speed > 110 ? 'light' : null;
     case 'open': return 'light';
     case 'push': return 'medium';
-    case 'break': case 'fill': return 'heavy';
+    case 'break': return e.what === 'glass' ? 'light' : 'heavy';
+    case 'fill': return 'heavy';
     case 'match': case 'won': return 'success';
     case 'die': return 'error';
     default: return null;

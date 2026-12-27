@@ -10,7 +10,7 @@ const VARIANTS = 4; // kinds of sand and kinds of water, see ground.js
 // spread to all neighbors of the same sort. When nothing is left to spread to,
 // that is one section; go on with the next cell that has none.
 //
-// Walls, gates and cracked walls end a room. So do pits, lava, sand and water:
+// Walls, gates and cracked walls end a room. So does any special ground:
 // the two banks of a river are different places.
 export function findSections(game) {
   const { cols, floor, solid } = game;
@@ -20,7 +20,7 @@ export function findSections(game) {
     if (thing === 'gate' || thing === 'crack') return null;
     const { kind } = floor[i];
     if (kind === 'sand' || kind === 'water') return kind;
-    return kind === 'pit' || kind === 'crumble' || kind === 'slope' ? null : 'room';
+    return kind === 'floor' || kind === 'plate' ? 'room' : null;
   };
   const section = Array(floor.length).fill(-1);
   const sorts = [];

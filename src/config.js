@@ -29,6 +29,7 @@ export const FLOOR = {
   floor: { drag: 1.5, grip: 1 },
   water: { drag: 0.6, grip: 0.42 }, // you paddle more than you push
   sand: { drag: 4.6, grip: 1 },
+  glass: { drag: 0.7, grip: 0.7 }, // smooth: you glide, and brake late
 };
 
 
@@ -40,6 +41,13 @@ export const SAND = { safeSpeed: 70, sinkTime: 2.2, riseTime: 0.7, heavy: 0.5, s
 export const WATER = { fillTime: 8, emptyTime: 1.2, heavy: 0.4, swell: 75 };
 export const SLOPE_ACCEL = 330;
 export const MAGNET = { range: 3.4 * CELL, accel: 620 };
+// Coals heat the marble while it is on them. Any other floor cools it.
+export const COALS = { meltTime: 2.4, coolTime: 1.2 };
+// A whirl drags the marble round and in. Its middle swallows it.
+export const WHIRL = { range: 3 * CELL, pull: 800, swirl: 0.7 };
+// Wind blows one way for a while, falls calm for a moment, then turns.
+export const GUST = { accel: 400, turn: 2.6, calm: 0.6 };
+export const BUMPER = { kick: 340, gain: 1.15 }; // least speed off it, and how much faster you leave
 export const CRACK_SPEED = 280; //  head-on speed that breaks a cracked wall
 export const PUSH_SPEED = 80; //    head-on speed that moves a heavy block
 export const BLOCK_SLIDE = 0.13; // seconds a block takes to slide one cell
@@ -69,6 +77,11 @@ export const MECHANICS = {
   water: 'Water',
   slopes: 'Slopes',
   magnets: 'Lodestones',
+  glass: 'Thin glass',
+  coals: 'Hot coals',
+  whirls: 'Whirls',
+  gusts: 'Gusts',
+  bumpers: 'Bumpers',
 };
 
 export const DEFAULTS = {

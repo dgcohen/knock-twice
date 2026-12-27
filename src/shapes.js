@@ -14,6 +14,7 @@ import {
 } from 'three';
 import { EMBER, GROUND_TONES } from './colors.js';
 import { GROUND_GLSL } from './ground.js';
+import { HAZARD_GLSL } from './hazards.js';
 import { LIGHT_GLSL, MAX_BLOCKS } from './light.js';
 import { TEXTURE_GLSL } from './patterns.js';
 import { TILE_GLSL, tileTable } from './tiles.js';
@@ -22,7 +23,7 @@ import { MOTION_GLSL } from './motions.js';
 export const KIND = {
   page: 0, flat: 1, box: 2, disc: 3, ring: 4, dissolve: 5, symbol: 6, shell: 7,
   chevron: 8, crack: 9, frame: 12,
-  shade: 13, metal: 14, triangle: 15, ground: 16, bridge: 17, tile: 18,
+  shade: 13, metal: 14, triangle: 15, ground: 16, bridge: 17, tile: 18, hazard: 19,
 };
 const DEFINES = Object.entries(KIND).map(([k, v]) => `const int ${k.toUpperCase()} = ${v};`).join('\n');
 
@@ -96,6 +97,7 @@ float dotRandom(vec2 cell) {
 ${TILE_GLSL}
 ${MOTION_GLSL}
 ${GROUND_GLSL}
+${HAZARD_GLSL}
 void main() {
   vec3 color = vColor.rgb;
   float alpha = vColor.a;
@@ -193,6 +195,15 @@ void main() {
     bool gap = abs(vLocal.y) < line * 0.75;
     color = edge < line || gap ? color * 0.32 : textured(color, pixel);
     if (vPhase > 0.5 && left < 0.13) color = uEmber;
+  } else if (vKind == HAZARD) {
+    vec2 dotIndex = floor(pixel / uChunk);
+    vec2 p = toCells((dotIndex + 0.5) * uChunk);
+    int which = int(vExtra + 0.5);
+    if (which == 0) color = coals(p, dotIndex);
+    else if (which == 1) color = glass(p, edge, line, dotIndex);
+    else if (which == 2) {
+      if (whirl((floor(vLocal / uChunk) + 0.5) * uChunk / vHalf.x, vPhase) <= bayer4(dotIndex)) discard;
+    } else if (wind(vLocal / (2.0 * vHalf.x) + 0.5) < 0.5) discard;
   } else if (vKind == METAL) {
     float d = length(vLocal);
     float r = vHalf.x - 1.0;

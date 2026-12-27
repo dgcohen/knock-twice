@@ -12,7 +12,8 @@ import { BALL, BRIDGE_TIME, CELL, CRACK_SPEED, FLOOR } from './config.js';
 import { clamp, limit } from './math.js';
 
 const INF = Infinity;
-const COST = { floor: 1, plate: 1, sand: 3, water: 1.6, slope: 3, crumble: 40 };
+const COST = { floor: 1, plate: 1, sand: 3, water: 1.6, slope: 3, crumble: 40, coals: 3, gust: 2.5, glass: 300 };
+const DEADLY = ['pit', 'whirl'];
 const HOPELESS = 1000; // price of a pit or a shut gate when only dreaming
 
 export class Autopilot {
@@ -181,6 +182,7 @@ export class Autopilot {
     if (s?.type === 'crack' && g.on('cracks')) return gates && this.runway(i, i - before) >= 0 ? 25 : INF;
     if (s && s.type !== 'crack') return INF;
     const kind = g.floorKind(i);
+    if (kind === 'whirl') return INF;
     if (kind === 'pit') return dream ? HOPELESS : INF;
     let c = COST[kind];
     if (kind === 'crumble') {
@@ -193,9 +195,15 @@ export class Autopilot {
     // The same goes for stones: brushing one in passing opens it, and shuts the
     // one we were about to match.
     for (const d of this.dirs) {
-      if (g.floor[i + d] && g.floorKind(i + d) === 'pit') c += 1.5;
+      if (g.floor[i + d] && DEADLY.includes(g.floorKind(i + d))) c += 1.5;
       if (g.solid.get(i + d)?.type === 'stone') c += 2;
     }
+    // And from whirls, the more so the closer.
+    if (g.on('whirls'))
+      for (const w of g.whirls) {
+        const d = Math.hypot((i % g.cols) - (w.i % g.cols), Math.floor(i / g.cols) - Math.floor(w.i / g.cols));
+        if (d < 2.5) c += 14 / d ** 2;
+      }
     return c;
   }
 
@@ -385,7 +393,7 @@ export class Autopilot {
     const kind = g.floorKind(here);
     if (kind === 'sand') return 260;
     const edge = this.dirs.some((d) =>
-      [here, here + dir].some((c) => g.floor[c + d] && g.floorKind(c + d) === 'pit'));
+      [here, here + dir].some((c) => g.floor[c + d] && DEADLY.includes(g.floorKind(c + d))));
     if (kind === 'water') return edge ? 80 : 130;
     return edge ? 130 : 250;
   }

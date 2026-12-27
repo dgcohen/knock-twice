@@ -1,8 +1,8 @@
 # Knock Twice
 
-Roll a heavy little marble into stones to see what is under them. Knock two alike, one right after the other, and both break. Pits, water, quicksand, lava, slopes and lodestones are in the way, and so are gates that only open with help from your own echo.
+Roll a heavy little marble into stones to see what is under them. Knock two alike, one right after the other, and both break. Pits, water, quicksand, lava, slopes lodestones, thin glass, hot coals, whirls, gusts and bumpers are in the way, and so are gates that only open with help from your own echo.
 
-It is a new game in the spirit of *Oxyd* (Dongleware, 1990), whose free demo held ten landscapes. This one starts with ten as well, followed by ten harder ones. The name, art, sounds, code and levels are original.
+It is a new game in the spirit of *Oxyd* (Dongleware, 1990), whose free demo held ten landscapes. This one starts with ten as well, followed by twenty harder ones. The name, art, sounds, code and levels are original.
 
 ## Quick start
 
@@ -90,6 +90,9 @@ On touch screens the marble starts at 115%. **Vibration** and the tilt settings 
 - In levels with plates, a hollow marble repeats your path four seconds later and holds plates down, too. The dots show where it goes next.
 - Quicksand pulls you under when you are slow, and steering gets heavier the deeper you sink. Water pushes you about and fills the marble in about eight seconds, moving or not. Dry land empties it.
 - A bridge tile burns only while the marble is on it, and lasts 1.6 seconds in all. That is enough for four quick crossings. `BRIDGE_TIME` in `src/config.js` sets this, `SAND` and `WATER` the rest.
+- Glass breaks when you leave it, so a pane is good for one crossing. It is whole again after you lose a marble.
+- Coals melt the marble after 2.4 seconds, and other floors cool it. Whirls pull you round and in. Wind blows for 2 seconds, then falls calm and turns; arrows show where next. Bumpers send you off faster than you came. `COALS`, `WHIRL`, `GUST` and `BUMPER` in `src/config.js` set these.
+- Finishing a level starts the next one at once.
 - A gate opens while any plate with the same number of dots is down.
 - You have three marbles. A lost marble starts again at the beginning, and everything else stays as it was. You can push a block somewhere useless, so there is a restart button.
 
@@ -178,6 +181,7 @@ To watch the autopilot play, start a level and type `knockTwice.autoplay()` in t
 | `src/sections.js` | Finds the rooms, pools and sand beds, and gives each its own look |
 | `src/synth.js` | Physical models: struck bars, strings, FM chirps, the room. Pure math, no browser needed |
 | `src/ground.js` | Shader code for moving sand, water and lava |
+| `src/hazards.js` | Shader code for coals, glass, whirls and wind |
 | `src/tuning.js` | C Dorian, and playing slightly off it |
 | `src/sound.js` | Decides which sound each event makes, and mixes them |
 | `src/ui.js` | Settings form, level list, saved data |
@@ -225,7 +229,8 @@ Each idea is explained in a comment where it is used.
 | OKLCH color | Even brightness across the walls | `colors.js` |
 | Graph coloring | Touching bricks never look alike | `colorBricks` in `colors.js` |
 | Connected components | Which cells form one room or one pool | `findSections` in `sections.js` |
-| Voronoi cells | Rubble walls | `rubble` in `tiles.js` |
+| Voronoi cells | Rubble walls, coals | `rubble` in `tiles.js`, `coals` in `hazards.js` |
+| Perpendicular vectors, logarithmic spiral | Whirls that drag you round and in | `forces` in `game.js`, `whirl` in `hazards.js` |
 | Median | Telling a slow phone from one slow frame | `tooSlow` in `phone.js` |
 | Grid indexing | One number per cell | `index` in `game.js` |
 | Transpose | One drawing for wide and tall windows | `transpose` in `levels.js` |

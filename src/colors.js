@@ -106,6 +106,9 @@ export const GROUND_TONES = [
   oklch(0.25, 0.03, 30), oklch(0.36, 0.085, 30), oklch(0.52, 0.155, 33), oklch(0.68, 0.165, 50), oklch(0.85, 0.14, 85),
 ];
 export const EMBER = oklch(0.72, 0.17, 50);
+export const GLASS = oklch(0.86, 0.045, 205);
+export const BREEZE = oklch(0.9, 0.025, 235); // the floor where the wind blows
+export const RUBBER = oklch(0.6, 0.17, 5);
 export const SLOPE = oklch(0.88, 0.014, 120);
 export const PLANK = oklch(0.84, 0.03, 75);
 export const WOOD = oklch(0.7, 0.085, 70);

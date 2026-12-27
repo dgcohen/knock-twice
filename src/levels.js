@@ -9,6 +9,9 @@
 //   =  water: weak grip, and it fills  %  cracked wall: hit it fast to break it
 //   > < ^ v  slope, rolls you       +  lodestone that pulls
 //      that way                     -  lodestone that pushes
+//   _  glass: breaks when you leave it  &  hot coals: melt you in 2.4 seconds
+//   6 9  whirl, turning left or right   w  wind that keeps changing direction
+//   !  bumper: kicks you back
 //   1 2 3  switch plate             *  spare marble
 //   A B C  gate: open while any plate with its number (1=A, 2=B, 3=C) is down
 //
@@ -330,7 +333,7 @@ export const LEVELS = [
   },
   {
     name: 'The Long Echo',
-    hint: 'The last landscape. Nothing new, everything at once.',
+    hint: 'Nothing new, everything at once.',
     map: `
 ##########################
 #O....#.....#~~~~~~#....O#
@@ -346,6 +349,166 @@ export const LEVELS = [
 #O...#....#...#..#..:..O.#
 ##########################`,
   },
+  {
+    name: 'Thin Glass',
+    hint: 'Glass breaks behind you. Find every pair in a room before you leave it.',
+    map: `
+########################
+#a....::c.....d::e....f#
+#.....::.......::......#
+#.....::.......::......#
+#..b..::...d...::..f...#
+#.@...__.......__......#
+#.....::.......::......#
+#.....::...c...::..e...#
+#.....::.......::......#
+#b...a::g.....g::h....h#
+########################`,
+  },
+  {
+    name: 'Hot Coals',
+    hint: 'Coals melt a marble in two seconds. Cool off on the stone between them.',
+    map: `
+########################
+#O...&&&&&&..&&&&&&...O#
+#....&&&&&&..&&&&&&....#
+#....&&&O&&..&&O&&&....#
+#....&&&&&&..&&&&&&....#
+#.@.....##.O..##.....O.#
+#....&&&&&&..&&&&&&....#
+#....&&O&&&..&&&O&&....#
+#....&&&&&&..&&&&&&....#
+#O...&&&&&&..&&&&&&...O#
+########################`,
+  },
+  {
+    name: 'Down the Drain',
+    hint: 'Whirls drag you sideways, then in. Steer against the spin.',
+    map: `
+########################
+#O.........O..........O#
+#......................#
+#.....6.........9......#
+#......................#
+#.@.......O##O.........#
+#..........##..........#
+#.....9.........6......#
+#......................#
+#O.........O..........O#
+########################`,
+  },
+  {
+    name: 'Weathervane',
+    hint: 'The wind turns every few seconds. In the calm the arrows show where next.',
+    map: `
+########################
+#O...wwwwwwwwwwwwww...O#
+#....wwwwwwwwwwwwww....#
+#....ww::wwwwww::ww....#
+#....ww::wwwwww::ww....#
+#.@..wwwwwwOOwwwwww....#
+#....ww::wwwwww::ww....#
+#....ww::wwwwww::ww....#
+#....wwwwwwwwwwwwww....#
+#O...wwwwwwwwwwwwww...O#
+########################`,
+  },
+  {
+    name: 'Pinball',
+    hint: 'Bumpers give back more than they get. Touch them only on purpose.',
+    map: `
+########################
+#O....:....O.....:....O#
+#.....:..........:.....#
+#...!....!....!.....!..#
+#......................#
+#.@.....::O!!O::.......#
+#......................#
+#...!....!....!.....!..#
+#.....:..........:.....#
+#O....:....O.....:....O#
+########################`,
+  },
+  {
+    name: 'One Way In',
+    hint: 'Two panes to every room: one in, one out.',
+    map: `
+########################
+#a....b#........#c....d#
+#......_........_......#
+#......_........_......#
+#b....a#........#d....c#
+########...@....########
+#e....f#........#g....h#
+#......_........_......#
+#......_........_......#
+#f....e#........#h....g#
+########################`,
+  },
+  {
+    name: 'Forge',
+    hint: 'Wind over the coals. Wait for the calm, or ride it.',
+    map: `
+########################
+#O...&&&&..wwww..&&&&.O#
+#....&&&&..wwww..&&&&..#
+#....&&&&..w::w..&&&&..#
+#....#&&#..w::w..#&&#..#
+#.@..&&&&..wOOw..&&&&..#
+#....#&&#..w::w..#&&#..#
+#....&&&&..w::w..&&&&..#
+#....&&&&..wwww..&&&&..#
+#O...&&O&..wwww..&O&&.O#
+########################`,
+  },
+  {
+    name: 'Maelstrom',
+    hint: 'Deep water that turns. The islands are your only friends.',
+    map: `
+########################
+#O...=======..=====...O#
+#....=======..=====....#
+#....===6===..==9==....#
+#....=======..=====....#
+#.@..=======O.=====..O.#
+#....=======..=====....#
+#....===9===..==6==....#
+#....=======..=====....#
+#O...=======..=====...O#
+########################`,
+  },
+  {
+    name: 'Night Shift',
+    hint: 'Your echo can stand the heat. You can not.',
+    map: `
+########################
+#O....#&&&&&#.....#...O#
+#.....#&&&&&#..9..#....#
+#.@...A.&1&.B.....C..3.#
+#.....#&&&&&#.....#....#
+#.1...#&&2&&#.....#....#
+#.....#&&&&&#..3..#....#
+#..O..#..O..#.O...#..O.#
+#.....#.....#.....#....#
+#.....#..2..#..2..#....#
+########################`,
+  },
+  {
+    name: 'Event Horizon',
+    hint: 'The last landscape. Glass, fire, wind and the drain.',
+    map: `
+##########################
+#a....::&&&&&&::wwwwww::e#
+#.....::&&&&&&::wwwwww::.#
+#..b..::&&c&&&::ww::ww::h#
+#.....::......::ww::ww::.#
+#.@...__..9...__wwwwww__.#
+#.....::......::w!ww!w::.#
+#..a..::&&&d&&::wwwwww::h#
+#.....::&&&&&&::wwwwww::.#
+#b....::cg..gd::f....f::e#
+##########################`,
+  },
 ];
 
 export const parse = (map) => map.trim().split('\n').map((r) => r.trim());
@@ -353,8 +516,9 @@ export const parse = (map) => map.trim().split('\n').map((r) => r.trim());
 // TRANSPOSE: swap rows and columns, a mirror flip across the diagonal \ .
 // A wide drawing becomes a tall one with every route intact, which is how one
 // drawing serves both a desktop window and a phone. Slopes must flip too:
-// "right" becomes "down" and "left" becomes "up".
-const FLIP = { '>': 'v', v: '>', '<': '^', '^': '<' };
+// "right" becomes "down" and "left" becomes "up". In a mirror a whirl turns the
+// other way.
+const FLIP = { 6: '9', 9: '6', '>': 'v', v: '>', '<': '^', '^': '<' };
 export const transpose = (rows) =>
   [...rows[0]].map((_, x) => rows.map((r) => FLIP[r[x]] ?? r[x]).join(''));
 

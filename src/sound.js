@@ -9,8 +9,8 @@ import { clamp } from './math.js';
 import { bubble, chirp, pluck, rattle, room, rubble, strike, touch, wallPitch } from './synth.js';
 import { CHORD, detune, nearest, note } from './tuning.js';
 
-const MIX = { wall: 'clay', crack: 'clay', stone: 'wood', gate: 'wood', block: 'wood', magnet: 'metal' };
-const PITCH = { stone: 262, gate: 147, block: 123, magnet: 392 };
+const MIX = { wall: 'clay', crack: 'clay', stone: 'wood', gate: 'wood', block: 'wood', magnet: 'metal', bumper: 'metal' };
+const PITCH = { stone: 262, gate: 147, block: 123, magnet: 392, bumper: 196 };
 const MOST_AT_ONCE = 32;
 
 export class Sound {
@@ -148,6 +148,7 @@ export class Sound {
           bend: 0.09 * slam,
           ...p,
         });
+        if (e.what === 'bumper') this.fm({ from: 300, to: 780, seconds: 0.16, ratio: 1, index: 2.5 }, 0.16, p); // boing
         if (slam > 0.05) {
           // A clank on top and a thump below, and what is loose on the wall.
           this.fm({ from: f * 5.3, to: f * 4.6, seconds: 0.1 + 0.1 * slam, ratio: 1.41, index: 4 }, 0.07 * slam, p);
@@ -199,6 +200,12 @@ export class Sound {
           this.gravel(0.4, 0.12, { ...p, bright: 0.4 });
           break;
         }
+        if (e.what === 'glass') { // the pane goes, then its splinters
+          this.gravel(0.25, 0.2, { ...p, bright: 2.4 });
+          for (const hop of rattle(0.06, 0.75, 5))
+            this.fm({ from: 1500 + 1800 * Math.random(), seconds: 0.18, ratio: 2.76, index: 1.2 }, 0.07 * hop.strength, later(hop.at));
+          break;
+        }
         this.hit(e.what === 'crack' ? 'crack' : 'block', 150, power, 0.3 + 0.3 * loud, { ...p, bend: 0.12 * slam });
         this.gravel(0.3 + 0.45 * power, 0.25 + 0.3 * loud, { ...p, bright: 0.6 + 0.9 * power });
         if (e.what === 'crack')
@@ -236,6 +243,12 @@ export class Sound {
         if (Math.random() < 0.25 + 0.4 * e.depth) // and now and then a cracking ember
           this.hit('crack', 330 + 400 * Math.random(), 0.3, 0.06 + 0.06 * e.depth, { ...later(Math.random() * 0.1), body: 0 });
         break;
+      case 'tink': // onto a pane
+        this.fm({ from: 1900 * vary(0.1), seconds: 0.22, ratio: 2.76, index: 0.8 }, 0.06 + 0.06 * loud, p);
+        break;
+      case 'gust':
+        this.gravel(0.45, 0.09, { ...later(Math.random() * 0.1), bright: 0.3 + 0.25 * Math.random() });
+        break;
       case 'creak':
         this.fm({ from: 190 * vary(0.12), to: 290 * vary(0.12), seconds: 0.18 - 0.1 * power, ratio: 1.41, index: 3 + 4 * power, flutter: 0.06 + 0.12 * power }, 0.08 + 0.07 * loud, p);
         break;
@@ -272,7 +285,7 @@ export class Sound {
           for (let k = 0; k < 8; k++) this.bubble(note(9 - k), 0.26 - 0.015 * k, later(k * 0.085));
           break;
         }
-        if (e.how === 'lava') this.gravel(0.9, 0.4, { ...p, bright: 1.6 });
+        if (e.how === 'lava' || e.how === 'coals') this.gravel(0.9, 0.4, { ...p, bright: 1.6 });
         if (e.how === 'sand') this.gravel(0.8, 0.3, { ...p, bright: 0.4 });
         this.fm({ from: 620 + 560 * power, to: 55, seconds: 0.9 - 0.3 * power, ratio: e.how === 'sand' ? 0.5 : 1.41, index: 1.8 + 1.6 * power, flutter: e.how === 'sand' ? 0.14 : 0.04 }, 0.3, p);
         break;
