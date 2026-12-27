@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTES, colorBricks, difference, oklchToLinear } from '../src/colors.js';
-import { BRIDGE_TIME, CELL, COALS, DEFAULTS, GUST, STEP, WATER } from '../src/config.js';
+import { BRIDGE_TIME, CELL, DEFAULTS, GUST, STEP, WATER } from '../src/config.js';
 import { Game } from '../src/game.js';
 import { rng } from '../src/math.js';
 
@@ -175,7 +175,7 @@ describe('blocks, cracks and floors', () => {
   });
 });
 
-describe('glass, coals, whirls, gusts and bumpers', () => {
+describe('glass, whirls, gusts and bumpers', () => {
   it('breaks a pane when the marble leaves it, and mends it after a loss', () => {
     const g = make(['#######', '#@._..#', '#######']);
     const pane = g.index(3, 1);
@@ -196,16 +196,6 @@ describe('glass, coals, whirls, gusts and bumpers', () => {
     run(g, 0.1);
     g.settings.mech.glass = false;
     expect(g.floorKind(g.index(3, 1))).toBe('floor');
-  });
-  it('melts a marble on coals, and cools it elsewhere', () => {
-    const g = make(['######', '#@&..#', '######']);
-    put(g, 2, 1);
-    expect(run(g, COALS.meltTime * 0.8)).not.toContain('die');
-    put(g, 4, 1);
-    run(g, COALS.coolTime);
-    expect(g.ball.heat).toBe(0);
-    put(g, 2, 1);
-    expect(run(g, COALS.meltTime + 0.1)).toContain('die');
   });
   it('drags a marble round and into a whirl, but lets you steer out', () => {
     const rows = ['#########', '#@......#', '#.......#', '#...9...#', '#.......#', '#.......#', '#########'];

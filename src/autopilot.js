@@ -12,7 +12,7 @@ import { BALL, BRIDGE_TIME, CELL, CRACK_SPEED, FLOOR } from './config.js';
 import { clamp, limit } from './math.js';
 
 const INF = Infinity;
-const COST = { floor: 1, plate: 1, sand: 3, water: 1.6, slope: 3, crumble: 40, coals: 3, gust: 2.5, glass: 300 };
+const COST = { floor: 1, plate: 1, sand: 3, water: 1.6, slope: 3, crumble: 40, gust: 2.5, glass: 300 };
 const DEADLY = ['pit', 'whirl'];
 const HOPELESS = 1000; // price of a pit or a shut gate when only dreaming
 

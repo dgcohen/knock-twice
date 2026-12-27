@@ -3,7 +3,7 @@
 // reported as an event, and the view and sound code decide what to do with it.
 
 import {
-  BALL, BLOCK_SLIDE, BRIDGE_TIME, BUMPER, CELL, COALS, CRACK_SPEED, DEATH_TIME, DEFAULTS, FLOOR,
+  BALL, BLOCK_SLIDE, BRIDGE_TIME, BUMPER, CELL, CRACK_SPEED, DEATH_TIME, DEFAULTS, FLOOR,
   GUST, MAGNET, MARBLES, MAX_MARBLES, PUSH_SPEED, SAND, SLOPE_ACCEL, STEP, WATER, WHIRL,
 } from './config.js';
 import {
@@ -11,7 +11,7 @@ import {
 } from './math.js';
 
 const SLOPES = { '>': [1, 0], '<': [-1, 0], v: [0, 1], '^': [0, -1] };
-const FLOORS = { ':': 'pit', ',': 'crumble', '~': 'sand', '=': 'water', _: 'glass', '&': 'coals', w: 'gust' };
+const FLOORS = { ':': 'pit', ',': 'crumble', '~': 'sand', '=': 'water', _: 'glass', w: 'gust' };
 const WINDS = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // the wind turns clockwise
 
 export class Game {
@@ -132,7 +132,7 @@ export class Game {
 
   spawn() {
     const [x, y] = this.center(this.start);
-    this.ball = { x, y, px: x, py: y, vx: 0, vy: 0, sink: 0, wet: 0, heat: 0 };
+    this.ball = { x, y, px: x, py: y, vx: 0, vy: 0, sink: 0, wet: 0 };
     this.standing = this.start; // the cell the marble is on
     // Glass is whole again for the next marble, or it could be cut off for good.
     for (const f of this.floor) if (f.glass) Object.assign(f, { kind: 'glass', glass: false });
@@ -165,7 +165,7 @@ export class Game {
     const { kind, glass } = this.floor[i];
     if (glass && !this.on('glass')) return 'floor'; // a hole where a pane was
     const needs = { pit: 'pits', crumble: 'crumble', sand: 'sand', water: 'water', slope: 'slopes',
-      glass: 'glass', coals: 'coals', whirl: 'whirls', gust: 'gusts' }[kind];
+      glass: 'glass', whirl: 'whirls', gust: 'gusts' }[kind];
     // Some pits can only be crossed by filling them. So with blocks switched
     // off, a level that has blocks is played without its pits.
     if (kind === 'pit' && this.usesBlocks && !this.on('blocks')) return 'floor';
@@ -506,8 +506,6 @@ export class Game {
     if (b.sink === 1) return this.die('sand', i);
     b.wet = clamp(b.wet + (kind === 'water' ? dt / WATER.fillTime : -dt / WATER.emptyTime), 0, 1);
     if (b.wet === 1) return this.die('water', i);
-    b.heat = clamp(b.heat + (kind === 'coals' ? dt / COALS.meltTime : -dt / COALS.coolTime), 0, 1);
-    if (b.heat === 1) return this.die('coals', i);
     this.listen(kind, i, dt);
 
     if (this.items.delete(i)) {
@@ -548,9 +546,6 @@ export class Game {
     } else if (kind === 'crumble') {
       this.emit('sizzle', { i, depth: this.floor[i].worn });
       this.murmur = 0.12;
-    } else if (kind === 'coals') {
-      this.emit('sizzle', { i, depth: this.ball.heat });
-      this.murmur = 0.16;
     } else if (kind === 'gust') {
       if (!this.wind.calm) this.emit('gust', { i });
       this.murmur = 0.3;

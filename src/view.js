@@ -4,7 +4,7 @@
 import { Scene, WebGLRenderer } from 'three';
 import { CELL, DEATH_TIME, DISSOLVE, WHIRL } from './config.js';
 import {
-  BREEZE, EMBER, GLASS, GROUP_COLORS, INK, LODE, PAGE, PALETTES, PIT, PIT_EDGE, PLANK, RUBBER, SHADOW, SHELL, SLOPE,
+  BREEZE, GLASS, GROUP_COLORS, INK, LODE, PAGE, PALETTES, PIT, PIT_EDGE, PLANK, RUBBER, SHADOW, SHELL, SLOPE,
   SYMBOL_COLORS, WOOD, colorBricks, oklch,
 } from './colors.js';
 import { easeOut, lerp, ramp, rng, smooth } from './math.js';
@@ -265,8 +265,8 @@ export class View {
         q.box(KIND.ground, x0, y0, x1, y1, PIT, { extra: GROUND.lava });
         q.box(KIND.bridge, x0, y0, x1, y1, PLANK, { extra: f.worn * 0.9, phase: burning ? 1 : 0 });
         if (f.worn > 0.25 && f.worn < 0.8) q.add(KIND.crack, mx, my, c, c, INK, { alpha: 0.8 - f.worn });
-      } else if (kind === 'coals' || kind === 'glass') {
-        q.box(KIND.hazard, x0, y0, x1, y1, INK, { extra: HAZARD[kind] });
+      } else if (kind === 'glass') {
+        q.box(KIND.hazard, x0, y0, x1, y1, INK, { extra: HAZARD.glass });
       } else if (kind === 'gust') {
         q.box(KIND.flat, x0, y0, x1, y1, BREEZE);
         // Streaks while it blows. In the calm, arrows for where it blows next.
@@ -489,6 +489,5 @@ export class View {
     const { sink, wet } = g.ball;
     const under = sink > 0.02 ? 1 + Math.min(sink, 0.99) : wet > 0.02 ? 2 + Math.min(wet, 0.99) : 0;
     if (size > 0) this.marble(q, x, y, r * size, 0, under);
-    if (size > 0 && g.ball.heat > 0.02) this.disc(q, x, y, r * size, EMBER, g.ball.heat * 0.85); // red-hot
   }
 }

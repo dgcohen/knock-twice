@@ -9,7 +9,7 @@
 //   =  water: weak grip, and it fills  %  cracked wall: hit it fast to break it
 //   > < ^ v  slope, rolls you       +  lodestone that pulls
 //      that way                     -  lodestone that pushes
-//   _  glass: breaks when you leave it  &  hot coals: melt you in 2.4 seconds
+//   _  glass: breaks when you leave it
 //   6 9  whirl, turning left or right   w  wind that keeps changing direction
 //   !  bumper: kicks you back
 //   1 2 3  switch plate             *  spare marble
@@ -366,22 +366,6 @@ export const LEVELS = [
 ########################`,
   },
   {
-    name: 'Hot Coals',
-    hint: 'Coals melt a marble in two seconds. Cool off on the stone between them.',
-    map: `
-########################
-#O...&&&&&&..&&&&&&...O#
-#....&&&&&&..&&&&&&....#
-#....&&&O&&..&&O&&&....#
-#....&&&&&&..&&&&&&....#
-#.@.....##.O..##.....O.#
-#....&&&&&&..&&&&&&....#
-#....&&O&&&..&&&O&&....#
-#....&&&&&&..&&&&&&....#
-#O...&&&&&&..&&&&&&...O#
-########################`,
-  },
-  {
     name: 'Down the Drain',
     hint: 'Whirls drag you sideways, then in. Steer against the spin.',
     map: `
@@ -448,22 +432,6 @@ export const LEVELS = [
 ########################`,
   },
   {
-    name: 'Forge',
-    hint: 'Wind over the coals. Wait for the calm, or ride it.',
-    map: `
-########################
-#O...&&&&..wwww..&&&&.O#
-#....&&&&..wwww..&&&&..#
-#....&&&&..w::w..&&&&..#
-#....#&&#..w::w..#&&#..#
-#.@..&&&&..wOOw..&&&&..#
-#....#&&#..w::w..#&&#..#
-#....&&&&..w::w..&&&&..#
-#....&&&&..wwww..&&&&..#
-#O...&&O&..wwww..&O&&.O#
-########################`,
-  },
-  {
     name: 'Maelstrom',
     hint: 'Deep water that turns. The islands are your only friends.',
     map: `
@@ -478,38 +446,6 @@ export const LEVELS = [
 #....=======..=====....#
 #O...=======..=====...O#
 ########################`,
-  },
-  {
-    name: 'Night Shift',
-    hint: 'Your echo can stand the heat. You can not.',
-    map: `
-########################
-#O....#&&&&&#.....#...O#
-#.....#&&&&&#..9..#....#
-#.@...A.&1&.B.....C..3.#
-#.....#&&&&&#.....#....#
-#.1...#&&2&&#.....#....#
-#.....#&&&&&#..3..#....#
-#..O..#..O..#.O...#..O.#
-#.....#.....#.....#....#
-#.....#..2..#..2..#....#
-########################`,
-  },
-  {
-    name: 'Event Horizon',
-    hint: 'The last landscape. Glass, fire, wind and the drain.',
-    map: `
-##########################
-#a....::&&&&&&::wwwwww::e#
-#.....::&&&&&&::wwwwww::.#
-#..b..::&&c&&&::ww::ww::h#
-#.....::......::ww::ww::.#
-#.@...__..9...__wwwwww__.#
-#.....::......::w!ww!w::.#
-#..a..::&&&d&&::wwwwww::h#
-#.....::&&&&&&::wwwwww::.#
-#b....::cg..gd::f....f::e#
-##########################`,
   },
 ];
 
@@ -532,7 +468,7 @@ function stretch(rows, want, hasBlocks) {
   const inner = rows.map((_, i) => i).slice(1, -1);
   const plain = inner.filter((i) => /^[#.]+$/.test(rows[i]));
   const soft = inner.filter((i) => /^[#.~=]+$/.test(rows[i]));
-  const rough = hasBlocks ? [] : inner.filter((i) => /^[#.~=:<>^vw&]+$/.test(rows[i]));
+  const rough = hasBlocks ? [] : inner.filter((i) => /^[#.~=:<>^vw]+$/.test(rows[i]));
   const pick = [plain, soft, rough].find((list) => list.length) ?? [];
   if (!pick.length) return rows;
   const copies = rows.map(() => 1);

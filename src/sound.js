@@ -285,7 +285,7 @@ export class Sound {
           for (let k = 0; k < 8; k++) this.bubble(note(9 - k), 0.26 - 0.015 * k, later(k * 0.085));
           break;
         }
-        if (e.how === 'lava' || e.how === 'coals') this.gravel(0.9, 0.4, { ...p, bright: 1.6 });
+        if (e.how === 'lava') this.gravel(0.9, 0.4, { ...p, bright: 1.6 });
         if (e.how === 'sand') this.gravel(0.8, 0.3, { ...p, bright: 0.4 });
         this.fm({ from: 620 + 560 * power, to: 55, seconds: 0.9 - 0.3 * power, ratio: e.how === 'sand' ? 0.5 : 1.41, index: 1.8 + 1.6 * power, flutter: e.how === 'sand' ? 0.14 : 0.04 }, 0.3, p);
         break;

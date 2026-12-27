@@ -199,9 +199,8 @@ void main() {
     vec2 dotIndex = floor(pixel / uChunk);
     vec2 p = toCells((dotIndex + 0.5) * uChunk);
     int which = int(vExtra + 0.5);
-    if (which == 0) color = coals(p, dotIndex);
-    else if (which == 1) color = glass(p, edge, line, dotIndex);
-    else if (which == 2) {
+    if (which == 0) color = glass(p, edge, line, dotIndex);
+    else if (which == 1) {
       if (whirl((floor(vLocal / uChunk) + 0.5) * uChunk / vHalf.x, vPhase) <= bayer4(dotIndex)) discard;
     } else if (wind(vLocal / (2.0 * vHalf.x) + 0.5) < 0.5) discard;
   } else if (vKind == METAL) {

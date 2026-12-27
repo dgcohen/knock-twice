@@ -1,29 +1,9 @@
-// Coals, glass, whirls and wind, as shader code. Like the grounds in ground.js they
+// Glass, whirls and wind, as shader code. Like the grounds in ground.js they
 // use few flat tones and dithered borders.
 
-export const HAZARD = { coals: 0, glass: 1, whirl: 2, wind: 3 };
+export const HAZARD = { glass: 0, whirl: 1, wind: 2 };
 
 export const HAZARD_GLSL = /* glsl */ `
-// p is a place on the board in cells, so the coals run on across cells.
-vec3 coals(vec2 p, vec2 dotIndex) {
-  // VORONOI CELLS: scatter one point in each square of a grid. Every pixel belongs
-  // to the point nearest to it, and where two are equally near runs a seam.
-  vec2 q = p * 2.6, c = floor(q), id = c;
-  float near = 9.0, next = 9.0;
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-    vec2 s = c + vec2(x, y);
-    float d = distance(q, s + 0.2 + 0.6 * vec2(dotRandom(s), dotRandom(s + 31.0)));
-    if (d < near) { next = near; near = d; id = s; }
-    else next = min(next, d);
-  }
-  if (next - near < 0.13) return vec3(0.045, 0.035, 0.035);
-  // Each lump glows and dims at its own time, brightest in its middle.
-  float glow = 0.5 + 0.5 * sin(uTime * 1.5 + dotRandom(id + 7.0) * 6.2831853);
-  float hot = 0.25 + 0.75 * glow - near * 0.7;
-  if (hot > 0.25 + 0.45 * bayer4(dotIndex)) return uEmber;
-  return mix(vec3(0.13, 0.115, 0.11), vec3(0.25, 0.23, 0.22), dotRandom(id));
-}
-
 // A pane with slanted glints. edge: pixels to the rim of the cell.
 vec3 glass(vec2 p, float edge, float line, vec2 dotIndex) {
   if (edge < line) return vec3(0.16, 0.33, 0.36);
