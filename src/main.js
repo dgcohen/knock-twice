@@ -74,12 +74,13 @@ function deal(n) {
 
 let hintTimer;
 const hideHint = () => $('hint').classList.add('away');
-function start(n) {
+// news: how the level before went, shown together with the hint.
+function start(n, news = '') {
   closeDialogs();
   mode = 'play';
   $('title').hidden = true;
   deal(n);
-  $('hint').textContent = LEVELS[n].hint;
+  $('hint').textContent = news + LEVELS[n].hint;
   $('hint').hidden = false;
   $('hint').classList.remove('away');
   clearTimeout(hintTimer);
@@ -113,22 +114,27 @@ function resume() {
 }
 
 function finish(won) {
-  mode = 'ended';
-  document.exitPointerLock?.();
-  hideHint();
-  const last = level === LEVELS.length - 1;
+  let result;
   if (won) {
     const name = LEVELS[level].name;
     const old = best[name];
     const record = !old || game.time < old;
     if (record) saveBest(Object.assign(best, { [name]: game.time }));
-    $('e-title').textContent = last ? 'That was the last one' : 'All pairs found';
-    $('e-text').textContent = `${clockText(game.time)}${
+    result = `${clockText(game.time)}${
       !old ? '' : record ? `, a new best. Before: ${clockText(old)}` : `. Best: ${clockText(old)}`}`;
-    $('e-next').textContent = last ? 'Back to title' : `Next: ${LEVELS[level + 1].name}`;
-    $('e-next').onclick = () => (last ? toTitle() : start(level + 1));
+    // Straight on to the next level. Only the last one ends with a panel.
+    if (level < LEVELS.length - 1) return start(level + 1, `Done in ${result}. Next: `);
+  }
+  mode = 'ended';
+  document.exitPointerLock?.();
+  hideHint();
+  if (won) {
+    $('e-title').textContent = 'That was the last one';
+    $('e-text').textContent = result;
+    $('e-next').textContent = 'Back to title';
+    $('e-next').onclick = toTitle;
   } else {
-    $('e-title').textContent = 'Out of marbles';
+    $('e-title').textContent = 'Game over';
     $('e-text').textContent = 'The stones are dealt again each time.';
     $('e-next').textContent = 'Try again';
     $('e-next').onclick = () => start(level);
